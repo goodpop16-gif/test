@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>구구단 5단 게임</title>
+<style>
+:root{color-scheme:light;--ink:#172554;--blue:#4f46e5;--mint:#10b981;--bg:#eef2ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#e0e7ff,#ecfeff);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.card{width:min(100%,460px);background:white;border-radius:28px;padding:28px;box-shadow:0 18px 55px #3730a322;text-align:center}
+h1{margin:0;font-size:clamp(25px,6vw,34px)}.sub{color:#64748b;margin:8px 0 22px}
+.stats{display:flex;justify-content:space-between;background:#f1f5f9;border-radius:14px;padding:12px 16px;font-weight:700}
+.progress{height:9px;background:#e2e8f0;border-radius:9px;margin:18px 0;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,#6366f1,#34d399);transition:width .25s}
+.question{font-size:clamp(42px,12vw,60px);font-weight:850;margin:18px 0;color:#4338ca}
+.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.answer{border:2px solid #c7d2fe;background:#eef2ff;border-radius:16px;padding:18px 8px;font-size:28px;font-weight:800;color:#3730a3;cursor:pointer;transition:.15s}.answer:hover{transform:translateY(-2px);background:#e0e7ff}.answer:disabled{cursor:default}
+.feedback{min-height:30px;margin:16px 0;font-weight:700}.good{color:#059669}.bad{color:#dc2626}
+button.primary{border:0;background:#4f46e5;color:white;padding:14px 24px;border-radius:14px;font-size:17px;font-weight:800;cursor:pointer;width:100%}.hidden{display:none}
+footer{font-size:12px;color:#94a3b8;margin-top:18px}
+</style>
+</head>
+<body>
+<main class="card">
+<h1>🍀 구구단 5단 게임</h1><p class="sub">5단을 신나게 연습해 봐요!</p>
+<div class="stats"><span>문제 <b id="count">1</b>/10</span><span>점수 <b id="score">0</b></span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="question" id="question">5 × 1 = ?</div>
+<div class="answers" id="answers"></div>
+<div class="feedback" id="feedback" aria-live="polite">정답을 골라보세요!</div>
+<button class="primary hidden" id="restart">다시 도전하기</button>
+<footer>한 파일 HTML · 모바일/PC 지원</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);let round=0,score=0,locked=false,questions=[];
+function shuffle(a){return a.sort(()=>Math.random()-.5)}
+function makeQuestions(){questions=shuffle(Array.from({length:10},(_,i)=>i+1))}
+function start(){round=0;score=0;locked=false;makeQuestions();$('score').textContent=0;$('restart').classList.add('hidden');$('answers').classList.remove('hidden');render()}
+function render(){locked=false;$('count').textContent=round+1;$('bar').style.width=(round*10)+'%';$('question').textContent='5 × '+questions[round]+' = ?';$('feedback').textContent='정답을 골라보세요!';$('feedback').className='feedback';
+let correct=5*questions[round],opts=new Set([correct]);while(opts.size<4){let n=Math.floor(Math.random()*50)+1;if(n!==correct)opts.add(n)}
+$('answers').innerHTML='';shuffle([...opts]).forEach(n=>{let b=document.createElement('button');b.className='answer';b.textContent=n;b.onclick=()=>choose(n,b);$('answers').appendChild(b)})}
+function choose(n,btn){if(locked)return;locked=true;let correct=5*questions[round];document.querySelectorAll('.answer').forEach(b=>b.disabled=true);
+if(n===correct){score+=10;$('score').textContent=score;$('feedback').textContent='정답이에요! 🎉';$('feedback').className='feedback good'}else{$('feedback').textContent='아쉬워요! 정답은 '+correct+' 입니다.';$('feedback').className='feedback bad'}
+setTimeout(()=>{round++;if(round===10){$('question').textContent='게임 끝!';$('answers').classList.add('hidden');$('feedback').textContent='10문제 중 '+score/10+'개 정답! 잘했어요 👏';$('feedback').className='feedback good';$('bar').style.width='100%';$('restart').classList.remove('hidden')}else render()},850)}
+$('restart').onclick=start;start();
+</script>
+</body>
+</html>
